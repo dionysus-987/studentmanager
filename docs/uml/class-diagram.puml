@@ -1,0 +1,100 @@
+@startuml 学生信息管理系统类图
+skinparam classAttributeIconSize 0
+
+package entity {
+  class Student {
+    - id : int
+    - name : String
+    - sex : String
+    - age : int
+    - grade : String
+    - score : float
+    + getId() : int
+    + setId(id : int) : void
+    + getName() : String
+    + setName(name : String) : void
+    + getSex() : String
+    + setSex(sex : String) : void
+    + getAge() : int
+    + setAge(age : int) : void
+    + getGrade() : String
+    + setGrade(grade : String) : void
+    + getScore() : float
+    + setScore(score : float) : void
+  }
+}
+
+package dbutil {
+  class Dbconn {
+    - conn : Connection
+    + getConnection() : Connection
+    + closeAll(conn, stat, rs) : void
+  }
+}
+
+package model {
+  class SearchStudent {
+    - ps : PreparedStatement
+    - rs : ResultSet
+    - dbconn : Dbconn
+    + search() : List
+  }
+  class InsertStudent {
+  - ps : PreparedStatement
+  - dbconn : Dbconn
+  + insert(...) : int
+  }
+  class SelectStudent {
+  - dbconn : Dbconn
+  + select(id : Integer) : Student
+  }
+  class UpdateStudent {
+  + update(...) : int
+  }
+  class DeleteStudent {
+  + delete(id : int) : int
+  }
+  class ImportStudent {
+  - dbconn : Dbconn
+  + importFromExcel(in, fileName) : ImportResult
+  }
+  class StudentModel {
+  + search() : List
+  + load(id) : Student
+  + insert(...) : int
+  + update(...) : int
+  + delete(id) : int
+  }
+}
+
+package control {
+  class ListStudentServlet
+  class InsertStudentServlet
+  class UpStudentServlet
+  class DoStudentServlet
+  class ShowStudentServlet
+  class DeleteStudentServlet
+  class ImportStudentServlet
+}
+
+ListStudentServlet ..> SearchStudent : 调用
+InsertStudentServlet ..> InsertStudent : 调用
+UpStudentServlet ..> SelectStudent : 调用
+DoStudentServlet ..> UpdateStudent : 调用
+ShowStudentServlet ..> SelectStudent : 调用
+DeleteStudentServlet ..> DeleteStudent : 调用
+ImportStudentServlet ..> ImportStudent : 调用
+
+SearchStudent --> Dbconn
+InsertStudent --> Dbconn
+SelectStudent --> Dbconn
+UpdateStudent --> Dbconn
+DeleteStudent --> Dbconn
+ImportStudent --> Dbconn
+StudentModel --> Dbconn
+
+SearchStudent ..> Student : 创建
+SelectStudent ..> Student : 返回
+ImportStudent ..> Student : 解析
+
+@enduml
